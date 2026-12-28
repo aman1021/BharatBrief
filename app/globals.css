@@ -505,3 +505,394 @@ body {
     flex-shrink: 0;
   }
 }
+
+
+/* =====================================
+   BHARATBRIEF - COMPLETE DARK THEME
+===================================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #141824;
+  --white: #1d2433;
+  --ink: #edf0f7;
+  --muted: #a0a8b8;
+  --line: #30384a;
+
+  --orange: #ff8a70;
+  --green: #55bba8;
+  --navy: #141824;
+}
+
+/* Main background */
+
+[data-theme="dark"] body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Header */
+
+[data-theme="dark"] .site-header {
+  background: #1b2231;
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .brand-name,
+[data-theme="dark"] .desktop-nav a {
+  color: #edf0f7;
+}
+
+[data-theme="dark"] .brand-name small,
+[data-theme="dark"] .header-tagline {
+  color: #a0a8b8;
+}
+
+[data-theme="dark"] .header-about {
+  color: #70cabb;
+  border-color: var(--line);
+}
+
+/* Intro section */
+
+[data-theme="dark"] .brief-intro {
+  background:
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(117, 110, 204, .13),
+      transparent 27%
+    ),
+    #1b2231;
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .brief-intro h1,
+[data-theme="dark"] .feed-title,
+[data-theme="dark"] .compact-heading h2 {
+  color: #edf0f7;
+}
+
+[data-theme="dark"] .brief-intro p {
+  color: #aab3c2;
+}
+
+/* Search */
+
+[data-theme="dark"] .search-box {
+  background: #242c3d;
+  border-color: #394256;
+  color: #b8c1d0;
+}
+
+[data-theme="dark"] .search-box input {
+  color: #edf0f7;
+}
+
+[data-theme="dark"] .search-box input::placeholder {
+  color: #8993a5;
+}
+
+/* Category filters */
+
+[data-theme="dark"] .category-filters a {
+  background: #242c3d;
+  border-color: #394256;
+  color: #c2cada;
+}
+
+[data-theme="dark"] .category-filters a:hover,
+[data-theme="dark"] .category-filters a.active {
+  background: #278b83;
+  border-color: #278b83;
+  color: white;
+}
+
+/* News cards */
+
+[data-theme="dark"] .story-card {
+  background: #1d2433;
+  border-color: #30394c;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+}
+
+[data-theme="dark"] .story-card:hover {
+  border-color: #526d78;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, .25);
+}
+
+[data-theme="dark"] .story-card h3 {
+  color: #edf0f7;
+}
+
+[data-theme="dark"] .story-card:hover h3 {
+  color: #70cabb;
+}
+
+[data-theme="dark"] .story-card > div > p {
+  color: #a6afbf;
+}
+
+[data-theme="dark"] .card-bottom {
+  border-color: #343d50;
+}
+
+[data-theme="dark"] .card-source > span:first-child {
+  color: #c4ccda;
+}
+
+[data-theme="dark"] .card-number {
+  color: #7f899c;
+}
+
+[data-theme="dark"] .category-tag {
+  background: #243e3d;
+  color: #70d0bb;
+}
+
+[data-theme="dark"] .story-image-wrap {
+  background: #252d3c;
+}
+
+/* Section headings and counts */
+
+[data-theme="dark"] .section-heading,
+[data-theme="dark"] .compact-heading {
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .story-count,
+[data-theme="dark"] .feed-disclaimer {
+  color: #8993a5;
+}
+
+/* Other sections */
+
+[data-theme="dark"] .ticker {
+  background: #20283a;
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .ticker-inner {
+  color: #aeb7c7;
+}
+
+[data-theme="dark"] .ticker-label {
+  color: #edf0f7;
+}
+
+[data-theme="dark"] .topic-strip {
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .topic-links a {
+  border-color: var(--line);
+  color: #edf0f7;
+}
+
+[data-theme="dark"] .static-page h1,
+[data-theme="dark"] .prose h2,
+[data-theme="dark"] .contact-panel h2 {
+  color: #edf0f7;
+}
+
+[data-theme="dark"] .page-lede,
+[data-theme="dark"] .prose p {
+  color: #aab3c2;
+}
+
+[data-theme="dark"] .prose {
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .contact-panel,
+[data-theme="dark"] .empty-state {
+  background: #1d2433;
+  border-color: var(--line);
+}
+
+[data-theme="dark"] .contact-panel p,
+[data-theme="dark"] .empty-state p {
+  color: #aab3c2;
+}
+
+/* Mobile menu */
+
+[data-theme="dark"] .mobile-menu-panel {
+  background: #1d2433;
+  border-color: var(--line);
+  color: #edf0f7;
+}
+
+[data-theme="dark"] .mobile-menu-panel a {
+  color: #edf0f7;
+}
+
+/* Theme toggle */
+
+.theme-toggle {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--line);
+  border-radius: 50%;
+
+  background: var(--white);
+  color: var(--ink);
+
+  cursor: pointer;
+
+  transition: all .2s ease;
+}
+
+.theme-toggle:hover {
+  transform: rotate(-12deg);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.theme-toggle:focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+.theme-toggle:disabled {
+  opacity: .7;
+  cursor: default;
+}
+
+@media (max-width: 650px) {
+  .header-right {
+    gap: 12px;
+  }
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+
+/* ==========================================
+   BHARATBRIEF - QUICK SUMMARY CARD
+========================================== */
+
+.story-summary-box {
+  margin: 8px 0 18px;
+  padding: 13px 14px;
+
+  background: #f3f7f6;
+  border: 1px solid #e4efec;
+  border-radius: 10px;
+}
+
+.story-summary-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-bottom: 9px;
+
+  color: #278b83;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.story-summary-box p {
+  margin: 0;
+
+  color: #596477;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+/* Short RSS content */
+
+.story-summary-box.preview {
+  background: #f6f6fa;
+  border-color: #e9e9f1;
+}
+
+.story-summary-box.preview .story-summary-heading {
+  color: #74798c;
+}
+
+.preview-note {
+  display: block;
+  margin-top: 8px;
+
+  color: #9296a6;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Missing summary */
+
+.story-no-summary {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 8px 0 18px;
+}
+
+/* Existing dark mode compatibility */
+
+[data-theme="dark"] .story-summary-box {
+  background: #243e3d;
+  border-color: #36524f;
+}
+
+[data-theme="dark"] .story-summary-heading {
+  color: #70d0bb;
+}
+
+[data-theme="dark"] .story-summary-box p {
+  color: #c4ccda;
+}
+
+[data-theme="dark"] .story-summary-box.preview {
+  background: #242c3d;
+  border-color: #394256;
+}
+
+[data-theme="dark"] .story-summary-box.preview .story-summary-heading {
+  color: #aab3c2;
+}
+
+[data-theme="dark"] .preview-note {
+  color: #8993a5;
+}
+
+[data-theme="dark"] .story-no-summary {
+  color: #aab3c2;
+}
+
+/* Mobile summary layout */
+
+@media (max-width: 650px) {
+  .story-summary-box {
+    padding: 12px;
+    margin: 7px 0 15px;
+  }
+
+  .story-summary-box p {
+    font-size: 12px;
+    line-height: 1.65;
+  }
+}

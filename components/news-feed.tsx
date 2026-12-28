@@ -2,8 +2,20 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Clock3, Search } from 'lucide-react';
-import { CATEGORIES, formatTime, type Story } from '@/lib/news';
+
+import {
+  ArrowUpRight,
+  Clock3,
+  Search,
+  BookOpen,
+  FileText,
+} from 'lucide-react';
+
+import {
+  CATEGORIES,
+  formatTime,
+  type Story,
+} from '@/lib/news';
 
 export default function NewsFeed({
   stories,
@@ -29,20 +41,30 @@ export default function NewsFeed({
   }, [stories, query]);
 
   const heading = category
-    ? `${CATEGORIES.find((c) => c.slug === category)?.name || 'Latest'} news`
+    ? `${
+        CATEGORIES.find((c) => c.slug === category)?.name ||
+        'Latest'
+      } news`
     : 'Top stories';
 
   return (
     <>
       {/* Search and page heading */}
+
       <div className="feed-toolbar">
         <div>
-          <span className="eyebrow">FRESH FROM INDIA</span>
-          <h2 className="feed-title">{heading}</h2>
+          <span className="eyebrow">
+            FRESH FROM INDIA
+          </span>
+
+          <h2 className="feed-title">
+            {heading}
+          </h2>
         </div>
 
         <label className="search-box">
           <Search size={18} />
+
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -52,7 +74,8 @@ export default function NewsFeed({
         </label>
       </div>
 
-      {/* Categories section */}
+      {/* Categories */}
+
       <div className="section-heading compact-heading">
         <h2>Top stories</h2>
 
@@ -73,7 +96,9 @@ export default function NewsFeed({
           <a
             key={item.slug}
             href={`/category/${item.slug}`}
-            className={category === item.slug ? 'active' : ''}
+            className={
+              category === item.slug ? 'active' : ''
+            }
           >
             {item.name}
           </a>
@@ -81,10 +106,14 @@ export default function NewsFeed({
       </div>
 
       {/* News cards */}
+
       {filtered.length === 0 ? (
         <div className="empty-state">
           <h3>No stories found</h3>
-          <p>Try searching with another keyword.</p>
+
+          <p>
+            Try searching with another keyword.
+          </p>
         </div>
       ) : (
         <div className="story-grid">
@@ -97,6 +126,8 @@ export default function NewsFeed({
               rel="noopener noreferrer"
               aria-label={`Read full article: ${story.title}`}
             >
+              {/* News image */}
+
               {story.image && (
                 <div className="story-image-wrap">
                   <img
@@ -111,6 +142,9 @@ export default function NewsFeed({
               )}
 
               <div className="story-card-body">
+
+                {/* Card header */}
+
                 <div className="card-top">
                   <span className="category-tag">
                     {CATEGORIES.find(
@@ -123,12 +157,50 @@ export default function NewsFeed({
                   </span>
                 </div>
 
+                {/* Headline */}
+
                 <h3>{story.title}</h3>
 
-                <p>
-                  {story.summary ||
-                    'Read the original publisher report for more details.'}
-                </p>
+                {/* News summary */}
+
+                {story.summary ? (
+                  <div
+                    className={`story-summary-box ${
+                      story.summaryType
+                    }`}
+                  >
+                    <div className="story-summary-heading">
+
+                      {story.summaryType === 'summary' ? (
+                        <BookOpen size={15} />
+                      ) : (
+                        <FileText size={15} />
+                      )}
+
+                      <span>
+                        {story.summaryType === 'summary'
+                          ? 'Quick Summary'
+                          : 'Story Preview'}
+                      </span>
+
+                    </div>
+
+                    <p>{story.summary}</p>
+
+                    {story.summaryType === 'preview' && (
+                      <span className="preview-note">
+                        Limited details available in the RSS feed.
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <p className="story-no-summary">
+                    Open the original publisher report
+                    for more information.
+                  </p>
+                )}
+
+                {/* Publisher and publication date */}
 
                 <div className="card-bottom">
                   <span className="card-source">
@@ -145,16 +217,22 @@ export default function NewsFeed({
                     <ArrowUpRight size={15} />
                   </span>
                 </div>
+
               </div>
             </a>
           ))}
         </div>
       )}
 
+      {/* Disclaimer */}
+
       <p className="feed-disclaimer">
         News headlines and excerpts are sourced from publishers.
-        Read the original reports for complete coverage.
+        Quick summaries select relevant sentences from
+        available RSS content and do not replace the original
+        reporting. Read the original reports for complete coverage.
       </p>
     </>
   );
 }
+

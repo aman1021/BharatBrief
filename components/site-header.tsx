@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
+import ThemeToggle from '@/components/theme-toggle';
 
 export default function SiteHeader() {
   return (
@@ -25,6 +26,9 @@ export default function SiteHeader() {
             <span className="header-tagline">
               The stories that matter, explained simply.
             </span>
+
+            <ThemeToggle />
+
             <Link href="/about" className="header-about">
               About us <ArrowUpRight size={16} />
             </Link>
