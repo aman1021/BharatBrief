@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -9,30 +8,51 @@ export default function ThemeToggle() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('bharatbrief-theme');
-    const isDark = saved === 'dark';
+    let isDark =
+      document.documentElement.dataset.theme === 'dark';
 
-    setDark(isDark);
+    // Fallback in case the early theme script could not run.
+    try {
+      const saved = localStorage.getItem('bharatbrief-theme');
+
+      if (saved === 'dark' || saved === 'light') {
+        isDark = saved === 'dark';
+      }
+    } catch {
+      // Continue using the theme already applied to the document.
+    }
+
     document.documentElement.dataset.theme =
       isDark ? 'dark' : 'light';
 
+    setDark(isDark);
     setReady(true);
   }, []);
 
   function toggleTheme() {
     const next = dark ? 'light' : 'dark';
 
-    setDark(!dark);
     document.documentElement.dataset.theme = next;
-    localStorage.setItem('bharatbrief-theme', next);
+
+    try {
+      localStorage.setItem('bharatbrief-theme', next);
+    } catch {
+      // The theme still changes for the current page.
+    }
+
+    setDark(next === 'dark');
   }
 
   return (
     <button
       type="button"
-      className="theme-toggle"
+      className={`theme-toggle ${
+        ready ? 'theme-toggle-ready' : ''
+      }`}
       onClick={toggleTheme}
-      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={
+        dark ? 'Switch to light mode' : 'Switch to dark mode'
+      }
       title={dark ? 'Light mode' : 'Dark mode'}
       disabled={!ready}
     >

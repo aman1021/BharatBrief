@@ -165,9 +165,7 @@ const cachedSummary = unstable_cache(
 
     // Retry once if the first output is invalid.
     if (!summary) {
-      console.warn(
-        `[BharatBrief AI] Retrying summary: ${title}`
-      );
+
 
       summary = await requestSummary(
         title,
@@ -204,7 +202,6 @@ export async function generateAiNewsSummary(
   const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
   if (!accountId || !apiToken) {
-    console.error('[BharatBrief AI] Missing API credentials.');
     return null;
   }
 
@@ -214,16 +211,10 @@ export async function generateAiNewsSummary(
     .slice(0, MAX_SOURCE_CHARS);
 
   if (countWords(source) < MIN_SOURCE_WORDS) {
-    console.info(
-      `[BharatBrief AI] Insufficient RSS content: ${title}`
-    );
     return null;
   }
 
   try {
-    console.info(
-      `[BharatBrief AI] Requesting summary: ${title}`
-    );
 
     const summary = await cachedSummary(
       title.slice(0, 300),
@@ -231,17 +222,9 @@ export async function generateAiNewsSummary(
       source
     );
 
-    console.info(
-      `[BharatBrief AI] Summary ready: ${title}`
-    );
-
     return summary;
 
   } catch (error) {
-    console.error(
-      '[BharatBrief AI] Summary error:',
-      error instanceof Error ? error.message : error
-    );
 
     return null;
   }

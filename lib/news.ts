@@ -377,9 +377,6 @@ const aiCandidates = preparedStories.slice(
   MAX_AI_SUMMARIES_PER_CATEGORY
 );
 
-console.info(
-  `[BharatBrief] ${category.slug}: trying ${aiCandidates.length} AI candidates.`
-);
 
 const generatedSummaries = await Promise.all(
   aiCandidates.map(async (entry) => {
@@ -390,9 +387,7 @@ const generatedSummaries = await Promise.all(
     // RSS snippets are usually too short.
     // Retrieve the actual article text instead.
     if (sourceWordCount < 80) {
-      console.info(
-        `[BharatBrief Article] Fetching publisher article: ${entry.story.title}`
-      );
+
 
       sourceText = await extractArticleText(entry.story.link);
 
@@ -401,19 +396,13 @@ const generatedSummaries = await Promise.all(
 
     // Do not generate summaries from insufficient information.
     if (sourceWordCount < 80) {
-      console.info(
-        `[BharatBrief AI] Skipped "${entry.story.title}": only ${sourceWordCount} usable words.`
-      );
+  
 
       return {
         id: entry.story.id,
         summary: null,
       };
     }
-
-    console.info(
-      `[BharatBrief AI] Sending ${sourceWordCount} words to AI: ${entry.story.title}`
-    );
 
     const summary = await generateAiNewsSummary(
       entry.story.title,
@@ -455,19 +444,24 @@ for (const item of generatedSummaries) {
     });
 
   } catch (error) {
-    console.error(
-      `BharatBrief feed error (${category.slug}):`,
-      error
-    );
 
     return [];
   }
 }
 
+export async function getNews(
+  categorySlug?: string
+): Promise<Story[]> {
+  // Fetch only the selected category when one is requested.
+  // The homepage still fetches all categories.
+  const categoriesToFetch = categorySlug
+    ? CATEGORIES.filter(
+        (category) => category.slug === categorySlug
+      )
+    : CATEGORIES;
 
-export async function getNews(): Promise<Story[]> {
   const groups = await Promise.all(
-    CATEGORIES.map(fetchCategory)
+    categoriesToFetch.map(fetchCategory)
   );
 
   const seen = new Set<string>();

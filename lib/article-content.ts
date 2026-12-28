@@ -12,7 +12,7 @@ import { isIP } from 'node:net';
 
 const MAX_HTML_CHARS = 2_000_000;
 const MAX_REDIRECTS = 4;
-const ARTICLE_TIMEOUT_MS = 8000;
+const ARTICLE_TIMEOUT_MS = 12000;
 const ARTICLE_CACHE_SECONDS = 60 * 60 * 12;
 
 function countWords(text: string): number {
@@ -162,9 +162,6 @@ export async function extractArticleText(
 
 // Google News RSS links are wrappers, not publisher URLs.
 if (currentUrl.hostname.toLowerCase() === 'news.google.com') {
-  console.info(
-    `[BharatBrief Article] Resolving Google News URL: ${currentUrl.hostname}`
-  );
 
   const publisherUrl = await resolveGooglePublisherUrl(
     currentUrl.toString()
@@ -179,9 +176,6 @@ if (currentUrl.hostname.toLowerCase() === 'news.google.com') {
     throw new Error('Google News URL did not resolve to a publisher.');
   }
 
-  console.info(
-    `[BharatBrief Article] Successfully resolved to: ${currentUrl.hostname}`
-  );
 }
 
     for (
@@ -190,9 +184,6 @@ if (currentUrl.hostname.toLowerCase() === 'news.google.com') {
       redirectCount++
     ) {
       if (!(await isSafePublicUrl(currentUrl))) {
-        console.warn(
-          `[BharatBrief Article] Blocked unsafe URL: ${currentUrl.hostname}`
-        );
 
         return '';
       }
@@ -202,17 +193,17 @@ if (currentUrl.hostname.toLowerCase() === 'news.google.com') {
         redirect: 'manual',
 
         headers: {
-          'User-Agent':
+            'User-Agent':
             'Mozilla/5.0 (compatible; BharatBrief/1.0)',
-          Accept: 'text/html,application/xhtml+xml',
+            Accept: 'text/html,application/xhtml+xml',
         },
 
-        next: {
-          revalidate: ARTICLE_CACHE_SECONDS,
-        },
+        // Do not use Next.js's persistent fetch cache
+        // for unreliable third-party publisher requests.
+        cache: 'no-store',
 
         signal: AbortSignal.timeout(ARTICLE_TIMEOUT_MS),
-      });
+        });
 
       const redirectStatuses = [301, 302, 303, 307, 308];
 
@@ -228,9 +219,6 @@ if (currentUrl.hostname.toLowerCase() === 'news.google.com') {
       }
 
       if (!response.ok) {
-        console.warn(
-          `[BharatBrief Article] HTTP ${response.status}: ${currentUrl.hostname}`
-        );
 
         return '';
       }
@@ -274,10 +262,6 @@ if (currentUrl.hostname.toLowerCase() === 'news.google.com') {
 
         const words = countWords(articleText);
 
-        console.info(
-          `[BharatBrief Article] ${currentUrl.hostname}: extracted ${words} words.`
-        );
-
         return articleText.slice(0, 12000);
       } finally {
         dom.window.close();
@@ -286,10 +270,6 @@ if (currentUrl.hostname.toLowerCase() === 'news.google.com') {
 
     return '';
   } catch (error) {
-    console.error(
-      '[BharatBrief Article] Extraction failed:',
-      error instanceof Error ? error.message : error
-    );
 
     return '';
   }

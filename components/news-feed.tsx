@@ -1,6 +1,6 @@
 
 'use client';
-
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 import {
@@ -101,26 +101,26 @@ const filtered = useMemo(() => {
         </span>
       </div>
 
-      <div className="category-filters">
-        <a
-          href="/"
-          className={!category ? 'active' : ''}
-        >
-          All
-        </a>
+     <div className="category-filters">
+  <Link
+    href="/"
+    className={!category ? 'active' : ''}
+  >
+    All
+  </Link>
 
-        {CATEGORIES.map((item) => (
-          <a
-            key={item.slug}
-            href={`/category/${item.slug}`}
-            className={
-              category === item.slug ? 'active' : ''
-            }
-          >
-            {item.name}
-          </a>
-        ))}
-      </div>
+  {CATEGORIES.map((item) => (
+    <Link
+      key={item.slug}
+      href={`/category/${item.slug}`}
+      className={
+        category === item.slug ? 'active' : ''
+      }
+    >
+      {item.name}
+    </Link>
+  ))}
+</div>
 
       {/* News cards */}
 
