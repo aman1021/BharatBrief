@@ -244,10 +244,10 @@ const filtered = useMemo(() => {
       {/* Disclaimer */}
 
       <p className="feed-disclaimer">
-        News headlines and excerpts are sourced from publishers.
-        Quick summaries select relevant sentences from
-        available RSS content and do not replace the original
-        reporting. Read the original reports for complete coverage.
+        AI Quick Summaries are generated from available publisher
+        article content. Story Previews use the available RSS excerpts.
+        Summaries are intended to help you understand the main points.
+        Read the original publisher report for complete coverage.
       </p>
     </>
   );

@@ -1,5 +1,5 @@
 import Parser from 'rss-parser';
-
+import { extractArticleText } from './article-content';
 import { generateAiNewsSummary } from './ai-summary';
 
 import {
@@ -283,7 +283,7 @@ function sourceName(item: any, fallback: string): string {
 }
 
 
-const MAX_AI_SUMMARIES_PER_CATEGORY = 5;
+const MAX_AI_SUMMARIES_PER_CATEGORY = 2;
 
 async function fetchCategory(
   category: typeof CATEGORIES[number]
@@ -370,41 +370,73 @@ async function fetchCategory(
         (entry) => entry.story.title && entry.story.link
       );
 
-    // Only choose five eligible stories per category.
-    // Short RSS excerpts are not sent to the AI.
-    const eligibleStories = preparedStories
-      .filter(
-        (entry) =>
-          getWords(entry.articleContent).length >= 80
-      )
-      .slice(0, MAX_AI_SUMMARIES_PER_CATEGORY);
+   // Try the two latest candidates in each category.
+// If the RSS content is too short, fetch the publisher article.
+const aiCandidates = preparedStories.slice(
+  0,
+  MAX_AI_SUMMARIES_PER_CATEGORY
+);
 
-    // Generate summaries concurrently.
-    // The Next.js cache prevents repeated API calls
-    // for identical source content.
-    const generatedSummaries = await Promise.all(
-      eligibleStories.map(async (entry) => {
+console.info(
+  `[BharatBrief] ${category.slug}: trying ${aiCandidates.length} AI candidates.`
+);
 
-        const summary = await generateAiNewsSummary(
-          entry.story.title,
-          entry.story.source,
-          entry.articleContent
-        );
+const generatedSummaries = await Promise.all(
+  aiCandidates.map(async (entry) => {
+    let sourceText = entry.articleContent;
 
-        return {
-          id: entry.story.id,
-          summary,
-        };
-      })
+    let sourceWordCount = getWords(sourceText).length;
+
+    // RSS snippets are usually too short.
+    // Retrieve the actual article text instead.
+    if (sourceWordCount < 80) {
+      console.info(
+        `[BharatBrief Article] Fetching publisher article: ${entry.story.title}`
+      );
+
+      sourceText = await extractArticleText(entry.story.link);
+
+      sourceWordCount = getWords(sourceText).length;
+    }
+
+    // Do not generate summaries from insufficient information.
+    if (sourceWordCount < 80) {
+      console.info(
+        `[BharatBrief AI] Skipped "${entry.story.title}": only ${sourceWordCount} usable words.`
+      );
+
+      return {
+        id: entry.story.id,
+        summary: null,
+      };
+    }
+
+    console.info(
+      `[BharatBrief AI] Sending ${sourceWordCount} words to AI: ${entry.story.title}`
     );
 
-    const summaryById = new Map<string, string>();
+    const summary = await generateAiNewsSummary(
+      entry.story.title,
+      entry.story.source,
+      sourceText
+    );
 
-    for (const item of generatedSummaries) {
-      if (item.summary) {
-        summaryById.set(item.id, item.summary);
-      }
-    }
+    return {
+      id: entry.story.id,
+      summary,
+    };
+  })
+);
+
+const summaryById = new Map<string, string>();
+
+for (const item of generatedSummaries) {
+  if (item.summary) {
+    summaryById.set(item.id, item.summary);
+  }
+}
+
+
 
     // Display the AI summary when available.
     // Otherwise use the existing RSS preview.
