@@ -1,3 +1,9 @@
+import { unstable_cache } from 'next/cache';
+
+import {
+  resolveGoogleNews,
+} from '@webcrawlerapi/google-news-url-resolver';
+
 import { Readability } from '@mozilla/readability';
 import { JSDOM } from 'jsdom';
 
@@ -98,11 +104,85 @@ async function isSafePublicUrl(url: URL): Promise<boolean> {
   }
 }
 
+// Resolve Google News links before trying to extract article content.
+// Cache successful resolutions to avoid repeatedly calling Google.
+
+let activeGoogleResolutions = 0;
+
+const googleResolutionQueue: Array<() => void> = [];
+
+async function withGoogleResolutionLimit<T>(
+  job: () => Promise<T>
+): Promise<T> {
+  if (activeGoogleResolutions >= 2) {
+    await new Promise<void>((resolve) => {
+      googleResolutionQueue.push(resolve);
+    });
+  }
+
+  activeGoogleResolutions++;
+
+  try {
+    return await job();
+  } finally {
+    activeGoogleResolutions--;
+
+    const next = googleResolutionQueue.shift();
+    next?.();
+  }
+}
+
+const resolveGooglePublisherUrl = unstable_cache(
+  async (googleUrl: string): Promise<string> => {
+    return withGoogleResolutionLimit(async () => {
+      const result = await resolveGoogleNews(googleUrl, {
+        hl: 'en-IN',
+        gl: 'IN',
+        ceid: 'IN:en',
+        timeoutMs: 15000,
+        maxBytes: 5000000,
+      });
+
+      return result.url;
+    });
+  },
+
+  ['bharatbrief-google-url-v1'],
+
+  {
+    revalidate: 60 * 60 * 24 * 30,
+  }
+);
+
 export async function extractArticleText(
   articleUrl: string
 ): Promise<string> {
   try {
     let currentUrl = new URL(articleUrl);
+
+// Google News RSS links are wrappers, not publisher URLs.
+if (currentUrl.hostname.toLowerCase() === 'news.google.com') {
+  console.info(
+    `[BharatBrief Article] Resolving Google News URL: ${currentUrl.hostname}`
+  );
+
+  const publisherUrl = await resolveGooglePublisherUrl(
+    currentUrl.toString()
+  );
+
+  currentUrl = new URL(publisherUrl);
+
+  if (
+    currentUrl.hostname === 'news.google.com' ||
+    currentUrl.hostname.endsWith('.news.google.com')
+  ) {
+    throw new Error('Google News URL did not resolve to a publisher.');
+  }
+
+  console.info(
+    `[BharatBrief Article] Successfully resolved to: ${currentUrl.hostname}`
+  );
+}
 
     for (
       let redirectCount = 0;

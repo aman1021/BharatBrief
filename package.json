@@ -11,6 +11,7 @@
   "dependencies": {
     "@mozilla/readability": "^0.6.0",
     "@vercel/analytics": "^1.5.0",
+    "@webcrawlerapi/google-news-url-resolver": "^0.1.0",
     "jsdom": "^31.3.0",
     "lucide-react": "^0.468.0",
     "next": "^15.2.2",

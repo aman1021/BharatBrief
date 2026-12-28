@@ -283,7 +283,7 @@ function sourceName(item: any, fallback: string): string {
 }
 
 
-const MAX_AI_SUMMARIES_PER_CATEGORY = 2;
+const MAX_AI_SUMMARIES_PER_CATEGORY = 5;
 
 async function fetchCategory(
   category: typeof CATEGORIES[number]

@@ -163,10 +163,11 @@ const cachedSummary = unstable_cache(
       false
     );
 
+    // Retry once if the first output is invalid.
     if (!summary) {
-      throw new Error(
-    'AI output rejected: expected a summary of 50–60 words. Result was not cached.'
-  );
+      console.warn(
+        `[BharatBrief AI] Retrying summary: ${title}`
+      );
 
       summary = await requestSummary(
         title,
@@ -176,6 +177,7 @@ const cachedSummary = unstable_cache(
       );
     }
 
+    // Failed results are not cached.
     if (!summary) {
       throw new Error(
         'Model failed to produce a valid 50–60 word summary.'
@@ -185,7 +187,7 @@ const cachedSummary = unstable_cache(
     return summary;
   },
 
-  ['bharatbrief-ai-summary-v3'],
+  ['bharatbrief-ai-summary-v4'],
 
   {
     revalidate: 60 * 60 * 24 * 30,
