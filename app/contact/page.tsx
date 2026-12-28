@@ -1,0 +1,3 @@
+import type { Metadata } from 'next';
+export const metadata: Metadata = { title: 'Contact' };
+export default function ContactPage() { return <section className="wrap static-page"><span className="eyebrow">GET IN TOUCH</span><h1>Talk to<br/><em>our team.</em></h1><p className="page-lede">Found a broken source link, incorrect publisher credit or technical issue? We want to hear about it.</p><div className="contact-panel"><h2>Editorial and corrections</h2><p>Add your public contact email here before launch.</p><p className="contact-placeholder">[your-email@example.com]</p><p className="small-note">Replace this placeholder with an email address you control before deploying.</p></div></section>; }
