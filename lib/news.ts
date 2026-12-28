@@ -1,29 +1,20 @@
-
 import Parser from 'rss-parser';
 
-export const CATEGORIES = [
-  { name: 'India', slug: 'india', query: 'India latest news' },
-  { name: 'Politics', slug: 'politics', query: 'India politics government parliament' },
-  { name: 'Business', slug: 'business', query: 'India business economy markets' },
-  { name: 'Technology', slug: 'technology', query: 'India technology startups science' },
-  { name: 'Sports', slug: 'sports', query: 'India sports cricket' },
-  { name: 'Entertainment', slug: 'entertainment', query: 'India entertainment cinema' },
-  { name: 'World', slug: 'world', query: 'world news India' },
-] as const;
+import { generateAiNewsSummary } from './ai-summary';
 
-export type NewsCategory = (typeof CATEGORIES)[number]['slug'];
+import {
+  CATEGORIES,
+  type Story,
+} from './news-shared';
 
-export type Story = {
-  id: string;
-  title: string;
-  link: string;
-  source: string;
-  publishedAt: string;
-  summary: string;
-  summaryType: 'summary' | 'preview';
-  category: NewsCategory;
-  image?: string;
-};
+export {
+  CATEGORIES,
+} from './news-shared';
+
+export type {
+  NewsCategory
+} from './news-shared';
+
 
 const parser = new Parser({
   timeout: 9000,
@@ -291,6 +282,9 @@ function sourceName(item: any, fallback: string): string {
   );
 }
 
+
+const MAX_AI_SUMMARIES_PER_CATEGORY = 5;
+
 async function fetchCategory(
   category: typeof CATEGORIES[number]
 ): Promise<Story[]> {
@@ -316,9 +310,11 @@ async function fetchCategory(
     const xml = await response.text();
     const feed = await parser.parseString(xml);
 
-    return (feed.items || [])
+    // First prepare the RSS stories without calling AI.
+    const preparedStories = (feed.items || [])
       .slice(0, 35)
       .map((item: any, index: number) => {
+
         const link = item.link || '';
 
         const title = cleanText(
@@ -330,37 +326,18 @@ async function fetchCategory(
           item.pubDate ||
           new Date().toISOString();
 
-        // Get the longest available RSS description.
         const articleContent = getBestRssContent(item);
 
-        // Extract up to 60 words without AI.
-        const summary = extractiveSummary(
+        // Existing extractive method is retained as fallback.
+        const fallbackSummary = extractiveSummary(
           title,
           articleContent,
           60
         );
 
-        const originalWordCount =
-          getWords(articleContent).length;
-
-        const summaryWordCount =
-          getWords(summary).length;
-
-        // Do not claim to have a proper summary when
-        // the RSS feed supplies very little information.
-        const summaryType =
-          originalWordCount >= 40 &&
-          summaryWordCount >= 30
-            ? 'summary'
-            : 'preview';
-
         const parsedDate = new Date(published);
 
-        const publishedAt = Number.isNaN(parsedDate.getTime())
-          ? new Date().toISOString()
-          : parsedDate.toISOString();
-
-        return {
+        const story: Story = {
           id:
             `${category.slug}-` +
             `${Buffer.from(`${title}-${link}`).toString('base64url').slice(0, 18)}-` +
@@ -369,16 +346,81 @@ async function fetchCategory(
           title,
           link,
           source: sourceName(item, feed.title || 'Google News'),
-          publishedAt,
-          summary,
-          summaryType,
+
+          publishedAt: Number.isNaN(parsedDate.getTime())
+            ? new Date().toISOString()
+            : parsedDate.toISOString(),
+
+          summary: fallbackSummary,
+
+          // Until an AI-generated summary is available,
+          // show this content as an original story preview.
+          summaryType: 'preview',
+
           category: category.slug,
           image: imageUrl(item),
-        } satisfies Story;
+        };
+
+        return {
+          story,
+          articleContent,
+        };
       })
       .filter(
-        (story: Story) => story.title && story.link
+        (entry) => entry.story.title && entry.story.link
       );
+
+    // Only choose five eligible stories per category.
+    // Short RSS excerpts are not sent to the AI.
+    const eligibleStories = preparedStories
+      .filter(
+        (entry) =>
+          getWords(entry.articleContent).length >= 80
+      )
+      .slice(0, MAX_AI_SUMMARIES_PER_CATEGORY);
+
+    // Generate summaries concurrently.
+    // The Next.js cache prevents repeated API calls
+    // for identical source content.
+    const generatedSummaries = await Promise.all(
+      eligibleStories.map(async (entry) => {
+
+        const summary = await generateAiNewsSummary(
+          entry.story.title,
+          entry.story.source,
+          entry.articleContent
+        );
+
+        return {
+          id: entry.story.id,
+          summary,
+        };
+      })
+    );
+
+    const summaryById = new Map<string, string>();
+
+    for (const item of generatedSummaries) {
+      if (item.summary) {
+        summaryById.set(item.id, item.summary);
+      }
+    }
+
+    // Display the AI summary when available.
+    // Otherwise use the existing RSS preview.
+    return preparedStories.map(({ story }) => {
+      const aiSummary = summaryById.get(story.id);
+
+      if (!aiSummary) {
+        return story;
+      }
+
+      return {
+        ...story,
+        summary: aiSummary,
+        summaryType: 'summary' as const,
+      };
+    });
 
   } catch (error) {
     console.error(
@@ -389,6 +431,7 @@ async function fetchCategory(
     return [];
   }
 }
+
 
 export async function getNews(): Promise<Story[]> {
   const groups = await Promise.all(
@@ -417,18 +460,3 @@ export async function getNews(): Promise<Story[]> {
     );
 }
 
-export function formatTime(date: string): string {
-  const parsed = new Date(date);
-
-  if (Number.isNaN(parsed.getTime())) {
-    return 'Recently';
-  }
-
-  return new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'Asia/Kolkata',
-  }).format(parsed);
-}

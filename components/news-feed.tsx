@@ -15,7 +15,7 @@ import {
   CATEGORIES,
   formatTime,
   type Story,
-} from '@/lib/news';
+} from '@/lib/news-shared';
 
 export default function NewsFeed({
   stories,
@@ -26,19 +26,36 @@ export default function NewsFeed({
 }) {
   const [query, setQuery] = useState('');
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
 
-    return stories.filter((story) => {
-      const matchesSearch =
+const filtered = useMemo(() => {
+  const q = query.trim().toLowerCase();
+
+  return stories
+    .filter((story) => {
+      return (
         !q ||
         `${story.title} ${story.summary} ${story.source}`
           .toLowerCase()
-          .includes(q);
+          .includes(q)
+      );
+    })
+    .sort((a, b) => {
+      // AI summaries always appear first.
+      const aiA = a.summaryType === 'summary' ? 1 : 0;
+      const aiB = b.summaryType === 'summary' ? 1 : 0;
 
-      return matchesSearch;
+      if (aiA !== aiB) {
+        return aiB - aiA;
+      }
+
+      // Within each group, newest stories come first.
+      return (
+        Date.parse(b.publishedAt) -
+        Date.parse(a.publishedAt)
+      );
     });
-  }, [stories, query]);
+}, [stories, query]);
+
 
   const heading = category
     ? `${
@@ -179,7 +196,7 @@ export default function NewsFeed({
 
                       <span>
                         {story.summaryType === 'summary'
-                          ? 'Quick Summary'
+                          ? 'AI Quick Summary'
                           : 'Story Preview'}
                       </span>
 
