@@ -189,7 +189,7 @@ export default function NewsFeed({
 
                     {story.summaryType === 'preview' && (
                       <span className="preview-note">
-                        Limited details available in the RSS feed.
+                      
                       </span>
                     )}
                   </div>
